@@ -257,11 +257,10 @@
       <a href="<%= it.signinUrl %>">Sprintsignal</a>
       <a href="<%= it.signinUrl %>">Sprintretro</a>
       <a href="https://sprintpoker.uk/">Sprintpoker</a>
-      <%/* Sprintplan was missing here since it shipped — same rot as the meta
-           description's "four apps". Sprintsight is deliberately NOT listed:
-           every link in this nav goes to the sign-in because "Apps" means things
-           you can sign in and use, and Sprintsight cannot be used yet. Its grid
-           tile, marked "Coming soon", is where it belongs. */%>
+      <%/* Apps links go to the sign-in, except Sprintpoker, which is free and
+           links straight to sprintpoker.uk. Sprintsight is deliberately NOT listed:
+           "Apps" means things you can use, and Sprintsight cannot be used yet. Its
+           grid tile, marked "Coming soon", is where it belongs. */%>
       <a href="<%= it.signinUrl %>">Sprintplan</a>
     </nav>
     <nav class="lp-foot-col" aria-label="Product">
