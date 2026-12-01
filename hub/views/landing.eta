@@ -80,13 +80,13 @@
         <p>Fast sprint retrospectives with Start / Stop / Continue boards and a built-in timer.</p>
       </div>
     </div>
-    <div class="appcard" data-app="poker">
+    <a class="appcard" data-app="poker" href="https://sprintpoker.uk/" aria-labelledby="appcard-poker-h">
       <span class="tile"><svg width="26" height="26" aria-hidden="true"><use href="/illos/glyphs.svg#glyph-poker"/></svg></span>
       <div class="appcard-body">
-        <h3>Sprintpoker <span class="tag tag-poker">Estimate</span></h3>
-        <p>Planning poker for estimating your backlog together, no accounts needed for guests.</p>
+        <h3 id="appcard-poker-h">Sprintpoker <span class="tag tag-poker">Free · No sign-in</span></h3>
+        <p>Planning poker for estimating your backlog together, no account needed.</p>
       </div>
-    </div>
+    </a>
     <div class="appcard" data-app="plan">
       <span class="tile"><svg width="26" height="26" aria-hidden="true"><use href="/illos/glyphs.svg#glyph-plan"/></svg></span>
       <div class="appcard-body">
@@ -256,12 +256,11 @@
       <a href="<%= it.signinUrl %>">Sprintraid</a>
       <a href="<%= it.signinUrl %>">Sprintsignal</a>
       <a href="<%= it.signinUrl %>">Sprintretro</a>
-      <a href="<%= it.signinUrl %>">Sprintpoker</a>
-      <%/* Sprintplan was missing here since it shipped — same rot as the meta
-           description's "four apps". Sprintsight is deliberately NOT listed:
-           every link in this nav goes to the sign-in because "Apps" means things
-           you can sign in and use, and Sprintsight cannot be used yet. Its grid
-           tile, marked "Coming soon", is where it belongs. */%>
+      <a href="https://sprintpoker.uk/">Sprintpoker</a>
+      <%/* Apps links go to the sign-in, except Sprintpoker, which is free and
+           links straight to sprintpoker.uk. Sprintsight is deliberately NOT listed:
+           "Apps" means things you can use, and Sprintsight cannot be used yet. Its
+           grid tile, marked "Coming soon", is where it belongs. */%>
       <a href="<%= it.signinUrl %>">Sprintplan</a>
     </nav>
     <nav class="lp-foot-col" aria-label="Product">

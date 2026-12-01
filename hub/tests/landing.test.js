@@ -144,7 +144,7 @@ test('a tile links only when it has a page behind it', async () => {
   // lands its tile becomes an <a> and joins this list. That is the design, not a
   // regression — move the name across, don't delete the assertion.
   const linked = ['sight'];
-  const notLinked = ['raid', 'signal', 'retro', 'poker', 'plan'];
+  const notLinked = ['raid', 'signal', 'retro', 'plan'];
 
   // Matched by tag + data-app without pinning attribute order: rewriting the
   // element as <a href="…" class="appcard"> is not a defect and must not fail.
@@ -159,12 +159,16 @@ test('a tile links only when it has a page behind it', async () => {
     assert.equal(tag, 'a', `${slug} has a page, so its tile must be a link`);
     assert.match(html, /href="\//, `${slug} must link somewhere real`);
   }
+  // Sprintpoker is free and needs no sign-in, so its tile goes straight to it.
+  const poker = card('poker');
+  assert.equal(poker.tag, 'a');
+  assert.match(poker.html, /href="https:\/\/sprintpoker\.uk\/"/);
   for (const slug of notLinked) {
     assert.equal(card(slug).tag, 'div', `${slug} has no page yet, so its tile must not be a link`);
   }
   // no tile may link to nowhere
   assert.doesNotMatch(res.text, /class="appcard"[^>]*href="#"/);
-  assert.equal((res.text.match(/<a\b[^>]*class="appcard"/g) || []).length, linked.length);
+  assert.equal((res.text.match(/<a\b[^>]*class="appcard"/g) || []).length, linked.length + 1);
 });
 
 test('the Sprintsight tile points at the live promo page, same tab', async () => {
@@ -242,7 +246,9 @@ test('FAQ frames access via register-your-interest and the closing CTA links to 
   // access framing: how to get in, then the honest usage limit, no "free" promise
   assert.match(res.text, /How do I get access\?<\/h3><p>Register your interest/);
   assert.match(res.text, /not unlimited/i);
-  assert.doesNotMatch(res.text, /free/i);
+  // Sprintpoker alone is free, and its tile says so; the suite itself promises nothing.
+  const withoutPokerTag = res.text.replace('Free · No sign-in', '');
+  assert.doesNotMatch(withoutPokerTag, /free/i);
   assert.match(res.text, /class="close"[\s\S]*href="\/login"/);
 });
 
@@ -287,4 +293,23 @@ test('landing offers a Register your interest path to /request for new businesse
     reqLinks.length >= 3,
     `expected /request in hero, closing CTA and footer; saw ${reqLinks.length}`,
   );
+});
+
+test('the Poker tile links to the free sprintpoker.uk and says Free · No sign-in', async () => {
+  const { app } = await buildTestApp();
+  const res = await request(app).get('/');
+  const anchor = res.text.match(/<a\b[^>]*data-app="poker"[^>]*>/)[0];
+  assert.match(anchor, /href="https:\/\/sprintpoker\.uk\/"/);
+  const h3 = res.text.match(/<h3\b[^>]*>Sprintpoker[\s\S]*?<\/h3>/)[0];
+  assert.match(h3, /<span class="tag tag-poker">Free · No sign-in<\/span>/);
+  const labelledby = anchor.match(/aria-labelledby="([^"]+)"/);
+  assert.ok(labelledby, 'the tile names itself from its heading');
+  assert.match(h3, new RegExp(`id="${labelledby[1]}"`));
+});
+
+test('the footer Sprintpoker link goes to sprintpoker.uk', async () => {
+  const { app } = await buildTestApp();
+  const res = await request(app).get('/');
+  const nav = res.text.match(/<nav class="lp-foot-col" aria-label="Apps">([\s\S]*?)<\/nav>/)[1];
+  assert.match(nav, /<a href="https:\/\/sprintpoker\.uk\/">Sprintpoker<\/a>/);
 });
