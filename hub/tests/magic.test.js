@@ -133,23 +133,12 @@ test('POST with return_to bounces to the launch flow', async () => {
   assert.match(res.headers.location, /\/launch\/raid\?return_to=/);
 });
 
-test('POST with a Sprintplan return_to bounces to the launch flow, not the dashboard', async () => {
-  const { app, db } = await buildWithMagic();
-  insertUser(db);
-  const tok = randomToken();
-  insertToken(db, tok, { returnTo: 'https://sprintplan.uk/board/42' });
-
-  const res = await post(app, '/auth/magic').type('form').send({ token: tok });
-  assert.equal(res.status, 302);
-  assert.match(res.headers.location, /^\/launch\/plan\?return_to=/);
-});
-
 /* The invariant that actually broke. login.js accepts a return_to for ANY domain
    in config.allowedAppDomains and stores it on the token; magic.js is what turns
    it back into a launch. So every domain the hub ACCEPTS must resolve to an app,
    or the user is silently dropped on /dashboard having asked for somewhere else —
-   no error, nothing logged, nothing to see. sprintplan.uk was exactly that: an
-   allowed return domain, absent from magic.js's own table.
+   no error, nothing logged, nothing to see. A domain once
+   was exactly that: allowed, but absent from magic.js's own table.
 
    The domains are derived from config rather than listed here on purpose. A list
    in this file would be another copy of the same fact and could be just as wrong

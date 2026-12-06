@@ -6,17 +6,14 @@ import { buildTestApp, post } from './helpers.js';
 import { now, randomToken } from '../lib/tokens.js';
 import { APP_ORIGIN, APP_BY_HOST } from '../lib/apps.js';
 
-// All five launched apps. `plan` was missing, so /launch/plan had no test at all —
-// the same four-of-five drift that let a Sprintplan magic link land on /dashboard.
-// This table is written out longhand on purpose: it is the independent spec the
+// Every launched app. Sprintretro and Sprintplan are free standalone sites and
+// are deliberately absent. This table is written out longhand on purpose: it is the independent spec the
 // registry is checked against. Deriving it from lib/apps.js would make the whole
 // file tautological — it would assert the registry equals itself.
 const APP_DOMAIN = {
   raid: 'https://sprintraid.uk',
   signal: 'https://sprintsignal.uk',
-  retro: 'https://sprintretro.uk',
   poker: 'https://sprintpoker.uk',
-  plan: 'https://sprintplan.uk',
 };
 
 test('the app registry matches the expected key→origin table exactly', async () => {
@@ -65,6 +62,15 @@ for (const appName of Object.keys(APP_DOMAIN)) {
     const launchTok = db.prepare('SELECT * FROM launch_tokens').get();
     assert.equal(launchTok.target_app, appName);
     assert.equal(launchTok.central_session_id, sid);
+  });
+}
+
+for (const appName of ['retro', 'plan']) {
+  test(`POST /launch/${appName} returns 404: it is a free app with no hub sign-in`, async () => {
+    const { app, db } = await buildWithLaunch();
+    const sid = await loggedInCookie(db);
+    const res = await post(app, `/launch/${appName}`).set('Cookie', `hub_session=${sid}`);
+    assert.equal(res.status, 404);
   });
 }
 

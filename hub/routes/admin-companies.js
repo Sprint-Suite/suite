@@ -71,10 +71,12 @@ export function mountAdminCompanies(app, { admin, emailSender }) {
     return trySend(req.log || logger, 'access-approved', fn);
   }
 
-  // Everyone who can reach this app through any grant or open listing. Grants
-  // are not company-scoped, so this is access across all of the user's companies.
+  // The hub apps this user holds through any grant. Grants are not company-scoped,
+  // so this is access across all of the user's companies. Free apps need no grant.
   const appsFor = (userId) =>
-    APPS.filter((a) => a.open || ent.resolveEntitlement(userId, a.key).entitled).map((a) => a.name);
+    APPS.filter((a) => !a.free && ent.resolveEntitlement(userId, a.key).entitled).map(
+      (a) => a.name,
+    );
 
   app.get('/admin/companies', ...admin, (req, res) => {
     const companies = org.listAllCompanies();

@@ -47,17 +47,15 @@ export function capture() {
   };
 }
 
-// All five launched apps. This had drifted to four (no sprintplan.uk), which is
-// what blinded the suite to a Sprintplan magic link landing on /dashboard: the
-// return-domain guard in magic.test.js walks THIS list, so a domain missing here
-// is a domain nothing checks. It mirrors PROD deliberately — the value lives in an
+// Every launched app. The free standalone apps (Sprintretro, Sprintplan) are not
+// here: nothing sends a user to the hub to sign in for them. The return-domain
+// guard in magic.test.js walks THIS list, so a domain missing here is a domain
+// nothing checks. It mirrors PROD deliberately — the value lives in an
 // unversioned .env, so no test can read the real one.
 const APP_DOMAINS = [
   'https://sprintraid.uk',
   'https://sprintsignal.uk',
-  'https://sprintretro.uk',
   'https://sprintpoker.uk',
-  'https://sprintplan.uk',
 ].join(',');
 
 // Silent by default: the shell mounts the real request logger, and a test run

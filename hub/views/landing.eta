@@ -73,13 +73,13 @@
         <p>Run a team health check and surface what's working and what isn't, anonymously.</p>
       </div>
     </div>
-    <div class="appcard" data-app="retro">
+    <a class="appcard" data-app="retro" href="https://sprintretro.uk/" aria-labelledby="appcard-retro-h">
       <span class="tile"><svg width="26" height="26" aria-hidden="true"><use href="/illos/glyphs.svg#glyph-retro"/></svg></span>
       <div class="appcard-body">
-        <h3>Sprintretro <span class="tag tag-retro">Retro</span></h3>
-        <p>Fast sprint retrospectives with Start / Stop / Continue boards and a built-in timer.</p>
+        <h3 id="appcard-retro-h">Sprintretro <span class="tag tag-retro">Free · No sign-in</span></h3>
+        <p>A shared whiteboard for sprint retrospectives, no account needed.</p>
       </div>
-    </div>
+    </a>
     <a class="appcard" data-app="poker" href="https://sprintpoker.uk/" aria-labelledby="appcard-poker-h">
       <span class="tile"><svg width="26" height="26" aria-hidden="true"><use href="/illos/glyphs.svg#glyph-poker"/></svg></span>
       <div class="appcard-body">
@@ -87,22 +87,18 @@
         <p>Planning poker for estimating your backlog together, no account needed.</p>
       </div>
     </a>
-    <div class="appcard" data-app="plan">
+    <a class="appcard" data-app="plan" href="https://sprintplan.uk/" aria-labelledby="appcard-plan-h">
       <span class="tile"><svg width="26" height="26" aria-hidden="true"><use href="/illos/glyphs.svg#glyph-plan"/></svg></span>
       <div class="appcard-body">
-        <h3>Sprintplan <span class="tag tag-plan">Plan</span></h3>
-        <p>Map a delivery roadmap sprint by sprint. Drag stories into sprints, watch capacity, flag dependencies. Runs in your browser, no account needed.</p>
+        <h3 id="appcard-plan-h">Sprintplan <span class="tag tag-plan">Free · No sign-in</span></h3>
+        <p>Map a delivery roadmap sprint by sprint with your team. Drag stories into sprints, watch capacity, flag dependencies. No account needed.</p>
       </div>
-    </div>
-    <%/* Sprintsight is the first tile with a page behind it, so it is the first
-         <a> in this grid. The other five stay <div>s only because they have no
-         detail page YET (each is getting one). They are not unlinkable in
-         principle — @3742c58 made them divs because pointing a tile at a
-         login-gated app lies about where it goes, and an <a> with nowhere real
-         to go is worse than no <a>. As each gains a page, it becomes an <a>
-         here and nothing else has to change: .appcard already styles both.
-         The tag slot carries the STATE, not a capability, because Sprintsight
-         does not exist yet and a visitor must not think they can use it. */%>
+    </a>
+    <%/* A tile is an <a> only when it has somewhere real to go: a free app's own
+         site, or Sprintsight's promo page. Login-gated apps stay <div>s, because
+         pointing a tile at a sign-in lies about where it goes. .appcard styles
+         both. Sprintsight's tag carries its STATE ("Coming soon"), because a
+         visitor must not think they can use it yet. */%>
     <%/* aria-labelledby, not the default: the <a> wraps the heading AND the
          paragraph, so without it the accessible name is the whole subtree — one
          unreadable entry in a screen reader's link list. Pointing at the h3 gives
@@ -255,13 +251,14 @@
       <p class="lp-foot-h">Apps</p>
       <a href="<%= it.signinUrl %>">Sprintraid</a>
       <a href="<%= it.signinUrl %>">Sprintsignal</a>
-      <a href="<%= it.signinUrl %>">Sprintretro</a>
+      <a href="https://sprintretro.uk/">Sprintretro</a>
       <a href="https://sprintpoker.uk/">Sprintpoker</a>
-      <%/* Apps links go to the sign-in, except Sprintpoker, which is free and
-           links straight to sprintpoker.uk. Sprintsight is deliberately NOT listed:
-           "Apps" means things you can use, and Sprintsight cannot be used yet. Its
-           grid tile, marked "Coming soon", is where it belongs. */%>
-      <a href="<%= it.signinUrl %>">Sprintplan</a>
+      <%/* Apps links go to the sign-in, except the free apps (Sprintretro,
+           Sprintpoker, Sprintplan), which link straight to their own sites.
+           Sprintsight is deliberately NOT listed: "Apps" means things you can
+           use, and Sprintsight cannot be used yet. Its grid tile, marked
+           "Coming soon", is where it belongs. */%>
+      <a href="https://sprintplan.uk/">Sprintplan</a>
     </nav>
     <nav class="lp-foot-col" aria-label="Product">
       <p class="lp-foot-h">Product</p>
