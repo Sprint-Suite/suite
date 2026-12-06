@@ -1,4 +1,6 @@
-// lib/apps.js — the canonical list of launched apps.
+// lib/apps.js — the canonical list of apps the hub shows. A `free` app is a
+// standalone site with no hub sign-in: its tile is a plain link to `href`, and it
+// is never launched, so it is absent from APP_ORIGIN and APP_BY_HOST.
 //
 // One fact, one place. Three route modules each kept their own copy of it:
 // launch.js needed key→origin, magic.js needed host→key (literally the inverse),
@@ -32,7 +34,8 @@ export const APPS = [
     name: 'Sprintretro',
     icon: '🔄',
     desc: 'Retrospectives',
-    origin: 'https://sprintretro.uk',
+    free: true,
+    href: 'https://sprintretro.uk/',
   },
   {
     key: 'poker',
@@ -41,23 +44,21 @@ export const APPS = [
     desc: 'Planning poker',
     origin: 'https://sprintpoker.uk',
   },
-  // Launched (not a direct link) because collaboration needs a hub session.
-  // `open`: every signed-in user is entitled, no grant row needed.
   {
     key: 'plan',
     name: 'Sprintplan',
     icon: '📋',
     desc: 'Delivery planning board',
-    origin: 'https://sprintplan.uk',
-    open: true,
+    free: true,
+    href: 'https://sprintplan.uk/',
   },
 ];
 
-export const OPEN_APPS = new Set(APPS.filter((a) => a.open).map((a) => a.key));
+const LAUNCHED = APPS.filter((a) => !a.free);
 
 // key → origin, for building the /auth/launch redirect.
-export const APP_ORIGIN = Object.fromEntries(APPS.map((a) => [a.key, a.origin]));
+export const APP_ORIGIN = Object.fromEntries(LAUNCHED.map((a) => [a.key, a.origin]));
 
 // host → key, for turning a stored return_to back into a launch. Derived from the
 // same list as APP_ORIGIN, so the two can no longer disagree.
-export const APP_BY_HOST = Object.fromEntries(APPS.map((a) => [new URL(a.origin).host, a.key]));
+export const APP_BY_HOST = Object.fromEntries(LAUNCHED.map((a) => [new URL(a.origin).host, a.key]));

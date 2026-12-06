@@ -137,14 +137,11 @@ test('app grid shows all six apps', async () => {
 test('a tile links only when it has a page behind it', async () => {
   const { app } = await buildTestApp();
   const res = await request(app).get('/');
-  // @3742c58 made the tiles divs because pointing one at a login-gated app lies
-  // about where it goes. Sprintsight is the first with a real public page, so it
-  // is the first <a>. The rest are informational for now; the two CTAs carry
-  // navigation. EXPECTED TO CHANGE: each app is getting a detail page, and as one
-  // lands its tile becomes an <a> and joins this list. That is the design, not a
-  // regression — move the name across, don't delete the assertion.
+  // Login-gated apps stay divs: pointing a tile at a sign-in lies about where it
+  // goes. Sprintsight links to its promo page; the free apps link to their sites.
   const linked = ['sight'];
-  const notLinked = ['raid', 'signal', 'retro', 'plan'];
+  const free = { retro: 'sprintretro.uk', poker: 'sprintpoker.uk', plan: 'sprintplan.uk' };
+  const notLinked = ['raid', 'signal'];
 
   // Matched by tag + data-app without pinning attribute order: rewriting the
   // element as <a href="…" class="appcard"> is not a defect and must not fail.
@@ -159,16 +156,20 @@ test('a tile links only when it has a page behind it', async () => {
     assert.equal(tag, 'a', `${slug} has a page, so its tile must be a link`);
     assert.match(html, /href="\//, `${slug} must link somewhere real`);
   }
-  // Sprintpoker is free and needs no sign-in, so its tile goes straight to it.
-  const poker = card('poker');
-  assert.equal(poker.tag, 'a');
-  assert.match(poker.html, /href="https:\/\/sprintpoker\.uk\/"/);
+  for (const [slug, host] of Object.entries(free)) {
+    const { tag, html } = card(slug);
+    assert.equal(tag, 'a', `${slug} is free, so its tile must link to it`);
+    assert.ok(html.includes(`href="https://${host}/"`), `${slug} must link to ${host}`);
+  }
   for (const slug of notLinked) {
     assert.equal(card(slug).tag, 'div', `${slug} has no page yet, so its tile must not be a link`);
   }
   // no tile may link to nowhere
   assert.doesNotMatch(res.text, /class="appcard"[^>]*href="#"/);
-  assert.equal((res.text.match(/<a\b[^>]*class="appcard"/g) || []).length, linked.length + 1);
+  assert.equal(
+    (res.text.match(/<a\b[^>]*class="appcard"/g) || []).length,
+    linked.length + Object.keys(free).length,
+  );
 });
 
 test('the Sprintsight tile points at the live promo page, same tab', async () => {
@@ -246,9 +247,9 @@ test('FAQ frames access via register-your-interest and the closing CTA links to 
   // access framing: how to get in, then the honest usage limit, no "free" promise
   assert.match(res.text, /How do I get access\?<\/h3><p>Register your interest/);
   assert.match(res.text, /not unlimited/i);
-  // Sprintpoker alone is free, and its tile says so; the suite itself promises nothing.
-  const withoutPokerTag = res.text.replace('Free · No sign-in', '');
-  assert.doesNotMatch(withoutPokerTag, /free/i);
+  // The free apps' tiles say so; the suite itself promises nothing.
+  const withoutFreeTags = res.text.replaceAll('Free · No sign-in', '');
+  assert.doesNotMatch(withoutFreeTags, /free/i);
   assert.match(res.text, /class="close"[\s\S]*href="\/login"/);
 });
 
@@ -274,7 +275,7 @@ test('footer Apps links point to /login and legal links resolve', async () => {
   const res = await request(app).get('/');
   const footer = res.text.slice(res.text.indexOf('class="lp-footer"'));
   const appLinks = footer.match(/href="\/login"/g) || [];
-  assert.ok(appLinks.length >= 4, 'four Apps links to /login in footer');
+  assert.ok(appLinks.length >= 2, 'the login-gated Apps links go to /login in footer');
   assert.match(footer, /href="\/privacy"/);
   assert.match(footer, /href="\/terms"/);
   assert.match(footer, /href="\/license"/);
@@ -295,21 +296,29 @@ test('landing offers a Register your interest path to /request for new businesse
   );
 });
 
-test('the Poker tile links to the free sprintpoker.uk and says Free · No sign-in', async () => {
-  const { app } = await buildTestApp();
-  const res = await request(app).get('/');
-  const anchor = res.text.match(/<a\b[^>]*data-app="poker"[^>]*>/)[0];
-  assert.match(anchor, /href="https:\/\/sprintpoker\.uk\/"/);
-  const h3 = res.text.match(/<h3\b[^>]*>Sprintpoker[\s\S]*?<\/h3>/)[0];
-  assert.match(h3, /<span class="tag tag-poker">Free · No sign-in<\/span>/);
-  const labelledby = anchor.match(/aria-labelledby="([^"]+)"/);
-  assert.ok(labelledby, 'the tile names itself from its heading');
-  assert.match(h3, new RegExp(`id="${labelledby[1]}"`));
-});
+const FREE_APPS = [
+  ['poker', 'Sprintpoker', 'sprintpoker.uk'],
+  ['retro', 'Sprintretro', 'sprintretro.uk'],
+  ['plan', 'Sprintplan', 'sprintplan.uk'],
+];
 
-test('the footer Sprintpoker link goes to sprintpoker.uk', async () => {
-  const { app } = await buildTestApp();
-  const res = await request(app).get('/');
-  const nav = res.text.match(/<nav class="lp-foot-col" aria-label="Apps">([\s\S]*?)<\/nav>/)[1];
-  assert.match(nav, /<a href="https:\/\/sprintpoker\.uk\/">Sprintpoker<\/a>/);
-});
+for (const [slug, name, host] of FREE_APPS) {
+  test(`the ${name} tile links to the free ${host} and says Free · No sign-in`, async () => {
+    const { app } = await buildTestApp();
+    const res = await request(app).get('/');
+    const anchor = res.text.match(new RegExp(`<a\\b[^>]*data-app="${slug}"[^>]*>`))[0];
+    assert.ok(anchor.includes(`href="https://${host}/"`));
+    const h3 = res.text.match(new RegExp(`<h3\\b[^>]*>${name}[\\s\\S]*?</h3>`))[0];
+    assert.ok(h3.includes(`<span class="tag tag-${slug}">Free · No sign-in</span>`));
+    const labelledby = anchor.match(/aria-labelledby="([^"]+)"/);
+    assert.ok(labelledby, 'the tile names itself from its heading');
+    assert.ok(h3.includes(`id="${labelledby[1]}"`));
+  });
+
+  test(`the footer ${name} link goes to ${host}`, async () => {
+    const { app } = await buildTestApp();
+    const res = await request(app).get('/');
+    const nav = res.text.match(/<nav class="lp-foot-col" aria-label="Apps">([\s\S]*?)<\/nav>/)[1];
+    assert.ok(nav.includes(`<a href="https://${host}/">${name}</a>`));
+  });
+}

@@ -153,14 +153,15 @@ test('a refused request never reaches the route handler', async () => {
 /* The decision table above proves the guard's behaviour given an allow-list. This
    proves the allow-list the SHELL actually builds — a different claim, and the one
    a wiring mistake breaks. Widening app.js to bless config.allowedAppDomains makes
-   every hub post forgeable from five same-site siblings, which is precisely what
+   every hub post forgeable from the sibling app sites, which is precisely what
    this control exists to prevent, and nothing else in the suite would notice. */
 test('the shell is wired with the hub origins only, never the app domains', async () => {
   const { app, config } = await buildTestApp();
   app.post('/csrf-probe', (_req, res) => res.json({ ok: true }));
 
-  assert.equal(config.allowedAppDomains.length, 5, 'expected the five app origins');
-  for (const origin of config.allowedAppDomains) {
+  assert.equal(config.allowedAppDomains.length, 3, 'expected the three launched app origins');
+  const freeApps = ['https://sprintretro.uk', 'https://sprintplan.uk'];
+  for (const origin of [...config.allowedAppDomains, ...freeApps]) {
     const res = await request(app).post('/csrf-probe').set('Origin', origin);
     assert.equal(res.status, 403, `${origin} was accepted — app origins are not this origin`);
   }

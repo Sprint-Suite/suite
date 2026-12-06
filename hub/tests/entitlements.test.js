@@ -303,22 +303,6 @@ test('listCompanyApps lists active company-scoped apps', () => {
   db.close();
 });
 
-// --- open apps ---
-test('plan is entitled for a user with no grant, unlimited; poker is not', () => {
-  const db = openDb(':memory:');
-  const ent = createEntitlements(db);
-  seedUser(db, 'u1', 'a@b.c');
-  assert.deepEqual(ent.resolveEntitlement('u1', 'plan'), {
-    entitled: true,
-    principal: null,
-    quota: null,
-  });
-  assert.deepEqual(ent.consume('u1', 'plan'), { ok: true, remaining: null });
-  assert.equal(ent.resolveEntitlement('u1', 'poker').entitled, false);
-  assert.equal(db.prepare('SELECT COUNT(*) AS n FROM app_usage').get().n, 0);
-  db.close();
-});
-
 // --- member apps: every user holds them without a grant row ---
 test('a user with no grant and no company holds signal unlimited and raid at 25 a month', () => {
   const db = openDb(':memory:');

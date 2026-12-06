@@ -35,7 +35,7 @@ test('logged-in user sees all five app tiles', async () => {
   assert.match(res.text, /Sprintplan/);
 });
 
-test('Phase 2: Sprintplan is a launched app, no longer a free direct link', async () => {
+test('Sprintretro and Sprintplan are free direct links, never launched', async () => {
   const { app, db } = await buildWithDashboard();
   db.prepare('INSERT INTO users (id,email,created_at) VALUES (?,?,?)').run('u1', 'a@b.c', now());
   const sid = randomToken();
@@ -44,12 +44,10 @@ test('Phase 2: Sprintplan is a launched app, no longer a free direct link', asyn
   ).run(sid, 'u1', now(), now(), now() + 60_000);
   const res = await request(app).get('/dashboard').set('Cookie', `hub_session=${sid}`);
   assert.equal(res.status, 200);
-  // The Brief 10 free-direct-link tile is gone (collaboration requires an account).
-  assert.doesNotMatch(res.text, /href="https:\/\/sprintplan\.uk"/);
-  // Sprintplan is open to every signed-in user: no grant, yet the launch form is
-  // there. Sprintpoker, granted per company, is the near miss.
-  assert.match(res.text, /action="\/launch\/plan"/);
-  assert.doesNotMatch(res.text, /action="\/launch\/poker"/);
+  // Both are standalone sites with no hub sign-in; their old launch path 404s.
+  assert.ok(res.text.includes('href="https://sprintretro.uk/"'));
+  assert.ok(res.text.includes('href="https://sprintplan.uk/"'));
+  assert.doesNotMatch(res.text, /action="\/launch\/(retro|plan)"/);
 });
 
 test('dashboard shows a Manage link for companies the user owns/admins', async () => {
@@ -91,19 +89,20 @@ test('dashboard renders a launchable tile only for entitled apps', async () => {
     'INSERT INTO central_sessions (id,user_id,created_at,last_heartbeat_at,expires_at) VALUES (?,?,?,?,?)',
   ).run(sid, 'u1', now(), now(), now() + 60_000);
   const { createEntitlements } = await import('../lib/entitlements.js?t=' + Date.now());
-  createEntitlements(db).grantEntitlement({
-    app: 'retro',
-    principalType: 'user',
-    principalId: 'u1',
-  });
-
   const res = await request(app).get('/dashboard').set('Cookie', `hub_session=${sid}`);
   assert.equal(res.status, 200);
-  // retro is granted; signal and raid belong to every user -> launch forms present
-  assert.match(res.text, /action="\/launch\/retro"/);
+  // signal and raid belong to every user -> launch forms present
   assert.match(res.text, /action="\/launch\/signal"/);
   assert.match(res.text, /action="\/launch\/raid"/);
   // poker is NOT granted -> no launch form, shows Request access
   assert.doesNotMatch(res.text, /action="\/launch\/poker"/);
   assert.match(res.text, /Request access/);
+
+  createEntitlements(db).grantEntitlement({
+    app: 'poker',
+    principalType: 'user',
+    principalId: 'u1',
+  });
+  const granted = await request(app).get('/dashboard').set('Cookie', `hub_session=${sid}`);
+  assert.match(granted.text, /action="\/launch\/poker"/);
 });
