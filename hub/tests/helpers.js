@@ -76,9 +76,7 @@ const TEST_ENV = {
   ALLOWED_APP_DOMAINS: APP_DOMAINS,
   HUB_API_KEY_RAID: 'k-raid',
   HUB_API_KEY_SIGNAL: 'k-signal',
-  HUB_API_KEY_RETRO: 'k-retro',
   HUB_API_KEY_POKER: 'k-poker',
-  HUB_API_KEY_PLAN: 'k-plan',
 };
 
 function seedTestEnv(env) {

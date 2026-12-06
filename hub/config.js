@@ -1,4 +1,7 @@
 // config.js
+import { APP_ORIGIN } from './lib/apps.js';
+
+const LAUNCHED_ORIGINS = new Set(Object.values(APP_ORIGIN));
 const required = (name) => {
   const v = process.env[name];
   if (!v) throw new Error(`Missing required env: ${name}`);
@@ -21,15 +24,15 @@ const config = {
   // they never pollute the property. Prod sets GA_MEASUREMENT_ID=G-6FJLV7EE1X.
   gaMeasurementId: (process.env.GA_MEASUREMENT_ID || '').trim() || null,
   cookieSecret: required('COOKIE_SECRET'),
+  // Only launched apps: a return_to for any other domain has no launch to land on.
   allowedAppDomains: required('ALLOWED_APP_DOMAINS')
     .split(',')
-    .map((s) => s.trim()),
+    .map((s) => s.trim())
+    .filter((d) => LAUNCHED_ORIGINS.has(d)),
   apiKeys: {
     raid: required('HUB_API_KEY_RAID'),
     signal: required('HUB_API_KEY_SIGNAL'),
-    retro: required('HUB_API_KEY_RETRO'),
     poker: required('HUB_API_KEY_POKER'),
-    plan: required('HUB_API_KEY_PLAN'),
   },
   sessionIdleMs: 30 * 60 * 1000,
   sessionMaxMs: 30 * 24 * 60 * 60 * 1000,

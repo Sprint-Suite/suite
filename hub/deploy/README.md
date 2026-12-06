@@ -110,18 +110,17 @@ FROM_EMAIL=david.jackson@sprintsuite.uk
 # Per-app API keys (each must match the app's own HUB_API_KEY env)
 HUB_API_KEY_RAID=paste-32-byte-hex
 HUB_API_KEY_SIGNAL=paste-32-byte-hex
-HUB_API_KEY_RETRO=paste-32-byte-hex
 HUB_API_KEY_POKER=paste-32-byte-hex
 
 # Cookie secret (reserved for v2, but required by config validator)
 COOKIE_SECRET=paste-32-byte-hex
 
 # Allowed app domains (used to validate return_to params)
-ALLOWED_APP_DOMAINS=https://sprintraid.uk,https://sprintsignal.uk,https://sprintretro.uk,https://sprintpoker.uk
+ALLOWED_APP_DOMAINS=https://sprintraid.uk,https://sprintsignal.uk,https://sprintpoker.uk
 EOF
 ```
 
-Keep a copy of the four `HUB_API_KEY_*` values somewhere safe — each app's
+Keep a copy of the three `HUB_API_KEY_*` values somewhere safe — each app's
 `.env` will need the matching value during Phase 3 wiring.
 
 ## 4. Set up Resend domain verification

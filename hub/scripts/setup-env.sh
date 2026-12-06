@@ -11,14 +11,14 @@ TARGET="/var/www/suite/hub/.env"
 if [ ! -f "$KEYS_FILE" ]; then
   echo "ERROR: $KEYS_FILE not found." >&2
   echo "Generate it first with:" >&2
-  echo "  umask 077 && for label in RAID SIGNAL RETRO POKER COOKIE; do echo \"\${label}: \$(openssl rand -hex 32)\"; done | tee ~/suite-app-keys.txt" >&2
+  echo "  umask 077 && for label in RAID SIGNAL POKER COOKIE; do echo \"\${label}: \$(openssl rand -hex 32)\"; done | tee ~/suite-app-keys.txt" >&2
   exit 1
 fi
 
-# Parse "LABEL: value" lines into shell variables RAID, SIGNAL, RETRO, POKER, COOKIE.
-eval "$(awk -F': ' '/^(RAID|SIGNAL|RETRO|POKER|COOKIE): /{print $1"="$2}' "$KEYS_FILE")"
+# Parse "LABEL: value" lines into shell variables RAID, SIGNAL, POKER, COOKIE.
+eval "$(awk -F': ' '/^(RAID|SIGNAL|POKER|COOKIE): /{print $1"="$2}' "$KEYS_FILE")"
 
-for v in RAID SIGNAL RETRO POKER COOKIE; do
+for v in RAID SIGNAL POKER COOKIE; do
   if [ -z "${!v:-}" ]; then
     echo "ERROR: $v not found in $KEYS_FILE" >&2
     exit 1
@@ -40,12 +40,11 @@ FROM_EMAIL=login@sprintsuite.uk
 
 HUB_API_KEY_RAID=$RAID
 HUB_API_KEY_SIGNAL=$SIGNAL
-HUB_API_KEY_RETRO=$RETRO
 HUB_API_KEY_POKER=$POKER
 
 COOKIE_SECRET=$COOKIE
 
-ALLOWED_APP_DOMAINS=https://sprintraid.uk,https://sprintsignal.uk,https://sprintretro.uk,https://sprintpoker.uk
+ALLOWED_APP_DOMAINS=https://sprintraid.uk,https://sprintsignal.uk,https://sprintpoker.uk
 EOF
 
 sudo chown "$USER:suite-hub" "$TARGET"
